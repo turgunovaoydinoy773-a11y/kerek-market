@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КЕРЕК — Сатып алуу жана сатуу</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eaf8f9;
+            color: #333;
+        }
+
+        header {
+            background: #168766;
+            color: white;
+            padding: 25px 15px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        .account {
+            background: white;
+            padding: 18px;
+            text-align: right;
+        }
+
+        a, button {
+            display: inline-block;
+            border: none;
+            border-radius: 7px;
+            padding: 11px 18px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .green-button {
+            background: #168766;
+            color: white;
+        }
+
+        .white-button {
+            background: #eaf8f9;
+            color: #168766;
+        }
+
+        .welcome {
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        .welcome h2 {
+            color: #168766;
+        }
+
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+        }
+
+        .search {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .search input {
+            width: 60%;
+            max-width: 400px;
+            padding: 13px;
+            border: 1px solid #168766;
+            border-radius: 8px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .product {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        .product img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .product h3 {
+            color: #168766;
+        }
+
+        .price {
+            color: #168766;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #176b58;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        @media(max-width: 600px) {
+            .search input {
+                width: 100%;
+            }
+
+            .account {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>♟ КЕРЕК</h1>
+    <p>Сатып ал. Сат. Өзүңө керектүүнү тап.</p>
+</header>
+
+<div class="account">
+
+    {% if user.is_authenticated %}
+
+        <span>
+            Кош келиңиз,
+            {{ user.first_name|default:user.username }}!
+        </span>
+
+        <a href="{% url 'profile' %}" class="green-button">
+            👤 Жеке кабинет
+        </a>
+
+        <form method="POST" action="{% url 'logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="white-button">
+                Чыгуу
+            </button>
+        </form>
+
+    {% else %}
+
+        <a href="{% url 'register' %}" class="green-button">
+            Катталуу
+        </a>
+
+        <a href="{% url 'login' %}" class="white-button">
+            Кирүү
+        </a>
+
+    {% endif %}
+
+</div>
+
+
+{% if user.is_authenticated %}
+
+    <section class="welcome">
+        <h2>КЕРЕКке кош келиңиз!</h2>
+        <p>Керектүү буюмуңузду табыңыз же өзүңүздүн товарыңызды сатыңыз.</p>
+
+        <a href="{% url 'add_product' %}" class="green-button">
+            + Товар сатуу
+        </a>
+    </section>
+
+    <h2 style="text-align:center; color:#168766;">
+        Категориялар
+    </h2>
+
+    <div class="categories">
+
+        <a href="?category=Электроника" class="green-button">Электроника</a>
+
+        <a href="?category=Кийим" class="green-button">Кийим</a>
+
+        <a href="?category=Үй буюмдары" class="green-button">Үй буюмдары</a>
+
+        <a href="?category=Аксессуарлар" class="green-button">Аксессуарлар</a>
+
+        <a href="?category=Бекер буюмдар" class="green-button">Бекер буюмдар</a>
+
+        <a href="?category=Башка" class="green-button">Башка</a>
+
+        <a href="{% url 'home' %}" class="white-button">Бардык товарлар</a>
+
+    </div>
+
+    <form method="GET" action="{% url 'home' %}" class="search">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Товарды издеңиз..."
+            value="{{ search|default:'' }}"
+        >
+
+        <button type="submit" class="green-button">
+            Издөө
+        </button>
+
+    </form>
+
+    <h2 style="text-align:center; color:#168766;">
+        Биздин товарлар
+    </h2>
+
+    <div class="products">
+
+        {% for product in products %}
+
+            <div class="product">
+
+                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+
+                <h3>{{ product.name }}</h3>
+
+                <p class="price">
+                    Баасы: {{ product.price }} сом
+                </p>
+
+                <p>Категориясы: {{ product.category }}</p>
+
+                <p>Телефон: {{ product.phone }}</p>
+
+                <p>{{ product.description }}</p>
+
+            </div>
+
+        {% empty %}
+
+            <p>Азырынча товар жок.</p>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <section class="welcome">
+
+        <h2>КЕРЕКке кош келиңиз!</h2>
+
+        <p>
+            Керектүү буюмдарды сатып алуу жана сатуу үчүн
+            аккаунтуңузга кириңиз.
+        </p>
+
+        <a href="{% url 'register' %}" class="green-button">
+            Катталуу
+        </a>
+
+        <a href="{% url 'login' %}" class="white-button">
+            Аккаунтка кирүү
+        </a>
+
+    </section>
+
+{% endif %}
+
+
+<footer>
+    <p>© 2026 КЕРЕК. Бардык укуктар корголгон.</p>
+</footer>
+
+</body>
+</html>

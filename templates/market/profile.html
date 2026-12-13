@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Жеке кабинет — КЕРЕК</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px 15px;
+            font-family: Arial, sans-serif;
+            background: #eaf8f9;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header, .profile, .products {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1, h2 {
+            color: #168766;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            padding: 20px;
+            text-align: center;
+            background: #eaf8f9;
+            border-radius: 12px;
+        }
+
+        .stat h2 {
+            font-size: 28px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .product {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+        }
+
+        .product img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .product h3 {
+            color: #168766;
+        }
+
+        .sold {
+            color: #168766;
+            font-weight: bold;
+        }
+
+        .available {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 13px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 7px;
+            background: #168766;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .delete {
+            background: #d93636;
+        }
+
+        .sold-btn {
+            background: #555;
+        }
+
+        .home {
+            background: #168766;
+        }
+
+        .logout {
+            background: #777;
+        }
+
+        form {
+            display: inline-block;
+        }
+
+        @media (max-width: 600px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>♟ КЕРЕК</h1>
+        <h2>Жеке кабинет</h2>
+
+        <p>Кош келиңиз, {{ user.first_name|default:user.username }}!</p>
+
+        <a href="{% url 'home' %}" class="btn home">
+            Башкы бет
+        </a>
+
+        <a href="{% url 'add_product' %}" class="btn">
+            + Товар кошуу
+        </a>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="btn logout" type="submit">
+                Чыгуу
+            </button>
+        </form>
+    </div>
+
+
+    <div class="profile">
+
+        <h2>Менин статистикам</h2>
+
+        <div class="stats">
+
+            <div class="stat">
+                <h2>{{ product_count }}</h2>
+                <p>Бардык товарлар</p>
+            </div>
+
+            <div class="stat">
+                <h2>{{ available_count }}</h2>
+                <p>Сатылбаган товарлар</p>
+            </div>
+
+            <div class="stat">
+                <h2>{{ sold_count }}</h2>
+                <p>Сатылган товарлар</p>
+            </div>
+
+        </div>
+
+        <p><b>Атыңыз:</b> {{ user.first_name }}</p>
+        <p><b>Логиниңиз:</b> {{ user.username }}</p>
+        <p><b>Email:</b> {{ user.email }}</p>
+
+    </div>
+
+
+    <div class="products">
+
+        <h2>Менин товарларым</h2>
+
+        {% if products %}
+
+            <div class="products-grid">
+
+                {% for product in products %}
+
+                    <div class="product">
+
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+
+                        <h3>{{ product.name }}</h3>
+
+                        <p><b>Баасы:</b> {{ product.price }} сом</p>
+
+                        <p><b>Категория:</b> {{ product.category }}</p>
+
+                        {% if product.is_sold %}
+                            <p class="sold">✓ Сатылды</p>
+                        {% else %}
+                            <p class="available">Сатыкта</p>
+                        {% endif %}
+
+                        <a href="{% url 'edit_product' product.id %}"
+                           class="btn">
+                            ✏️ Өзгөртүү
+                        </a>
+
+                        <form method="POST"
+                              action="{% url 'delete_product' product.id %}"
+                              onsubmit="return confirm('Бул товарды өчүргүңүз келеби?');">
+                            {% csrf_token %}
+
+                            <button type="submit" class="btn delete">
+                                🗑 Өчүрүү
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                              action="{% url 'mark_sold' product.id %}">
+                            {% csrf_token %}
+
+                            {% if product.is_sold %}
+                                <button type="submit" class="btn sold-btn">
+                                    Сатыкка кайтаруу
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn">
+                                    ✓ Сатылды
+                                </button>
+                            {% endif %}
+                        </form>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p>Сиз азырынча товар кошо элексиз.</p>
+
+            <a href="{% url 'add_product' %}" class="btn">
+                Биринчи товарды кошуу
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
