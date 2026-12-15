@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>{% block title %}КЕРЕК{% endblock %}</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f8f6;
+    color: #333;
+}
+
+/* HEADER */
+header {
+    height: 70px;
+    background: #168766;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 27px;
+}
+
+/* LAYOUT */
+.layout {
+    display: flex;
+    min-height: calc(100vh - 125px);
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 255px;
+    background: white;
+    padding: 25px 15px;
+    border-right: 1px solid #e5eee9;
+    flex-shrink: 0;
+}
+
+.sidebar h3 {
+    color: #168766;
+    padding-left: 12px;
+    margin-bottom: 25px;
+    font-size: 15px;
+    letter-spacing: 1px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 13px 14px;
+    margin-bottom: 7px;
+    text-decoration: none;
+    color: #444;
+    border-radius: 10px;
+    transition: 0.3s;
+    font-size: 15px;
+}
+
+.sidebar a:hover {
+    background: #e3f5ed;
+    color: #168766;
+}
+
+/* CATEGORY MENU */
+.category-menu {
+    margin-bottom: 7px;
+}
+
+.category-menu summary {
+    padding: 13px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #444;
+    font-size: 15px;
+    list-style: none;
+}
+
+.category-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.category-menu summary:hover {
+    background: #e3f5ed;
+    color: #168766;
+}
+
+.category-menu summary::after {
+    content: "⌄";
+    float: right;
+}
+
+.category-menu[open] summary::after {
+    content: "⌃";
+}
+
+.subcategory {
+    padding-left: 15px;
+}
+
+.subcategory a {
+    font-size: 14px;
+    padding: 10px 12px;
+    margin-bottom: 3px;
+}
+
+/* LOGOUT */
+.sidebar form {
+    margin-top: 25px;
+}
+
+.sidebar button {
+    width: 100%;
+    padding: 14px;
+    background: #168766;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.sidebar button:hover {
+    background: #126b52;
+}
+
+/* CONTENT */
+.content {
+    flex: 1;
+    padding: 30px;
+    min-width: 0;
+}
+
+/* FOOTER */
+footer {
+    background: #176b58;
+    color: white;
+    text-align: center;
+    padding: 18px;
+}
+
+/* MOBILE */
+@media(max-width: 700px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .content {
+        padding: 18px;
+    }
+
+    header {
+        padding: 0 15px;
+    }
+}
+</style>
+
+{% block extra_css %}{% endblock %}
+
+</head>
+
+<body>
+
+<header>
+    <h1>♟ КЕРЕК</h1>
+
+    {% if user.is_authenticated %}
+    <span>
+        Салам, {{ user.first_name|default:user.username }}!
+    </span>
+    {% endif %}
+</header>
+
+<div class="layout">
+
+{% if user.is_authenticated %}
+
+<aside class="sidebar">
+
+    <h3>МЕНЮ</h3>
+
+    <a href="{% url 'home' %}">
+        🏠 Башкы бет
+    </a>
+
+    <details class="category-menu">
+        <summary>
+            📂 Категориялар
+        </summary>
+
+        <div class="subcategory">
+
+            <a href="{% url 'home' %}?category=Электроника">
+                📱 Электроника
+            </a>
+
+            <a href="{% url 'home' %}?category=Кийим">
+                👕 Кийим
+            </a>
+
+            <a href="{% url 'home' %}?category=Үй буюмдары">
+                🏠 Үй буюмдары
+            </a>
+
+            <a href="{% url 'home' %}?category=Аксессуарлар">
+                💍 Аксессуарлар
+            </a>
+
+            <a href="{% url 'home' %}?category=Башка">
+                📦 Башка
+            </a>
+
+        </div>
+    </details>
+
+    <a href="{% url 'free' %}">
+        🎁 Бекер буюмдар
+    </a>
+
+    <a href="{% url 'add_product' %}">
+        ➕ Товар сатуу
+    </a>
+
+    <a href="{% url 'profile' %}">
+        👤 Жеке кабинет
+    </a>
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">
+            🚪 Чыгуу
+        </button>
+    </form>
+
+</aside>
+
+{% endif %}
+
+<main class="content">
+
+    {% block content %}
+    {% endblock %}
+
+</main>
+
+</div>
+
+</footer>
+
+</body>
+</html>

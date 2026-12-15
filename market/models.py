@@ -31,11 +31,16 @@ class Product(models.Model):
     )
 
     category = models.CharField(
-        max_length=100,
+        max_length=50,
         choices=CATEGORY_CHOICES
     )
 
     phone = models.CharField(max_length=20)
+
+    address = models.CharField(
+        max_length=255,
+        verbose_name="Дареги"
+    )
 
     description = models.TextField(blank=True)
 

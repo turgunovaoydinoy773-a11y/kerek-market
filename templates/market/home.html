@@ -1,292 +1,216 @@
 
-<!DOCTYPE html>
-<html lang="ky">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>КЕРЕК — Сатып алуу жана сатуу</title>
+{% extends 'market/base.html' %}
 
-    <style>
-        * {
-            box-sizing: border-box;
+{% block title %}Башкы бет — КЕРЕК{% endblock %}
+
+{% block extra_css %}
+<style>
+    .welcome {
+        text-align: center;
+        padding: 20px;
+    }
+
+    .welcome h2 {
+        color: #168766;
+    }
+
+    .categories {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin: 25px 0;
+    }
+
+    .category {
+        background: white;
+        color: #168766;
+        text-align: center;
+        padding: 17px 10px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: bold;
+        box-shadow: 0 2px 7px #ddd;
+    }
+
+    .category:hover {
+        background: #d8f1e9;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+        max-width: 600px;
+        margin: 25px auto;
+    }
+
+    .search-form input {
+        flex: 1;
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid #168766;
+        border-radius: 7px;
+    }
+
+    .search-form button {
+        background: #168766;
+        color: white;
+        border: none;
+        border-radius: 7px;
+        padding: 12px 20px;
+        cursor: pointer;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 18px;
+    }
+
+    .product-card {
+        background: white;
+        padding: 12px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px #ddd;
+        overflow: hidden;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 220px;
+        object-fit: contain;
+        object-position: center;
+        display: block;
+        background: #f5f5f5;
+        border-radius: 8px;
+    }
+
+    .product-card h3 {
+        color: #176b58;
+        overflow-wrap: break-word;
+    }
+
+    .product-price {
+        color: #168766;
+        font-weight: bold;
+        font-size: 18px;
+    }
+
+    .product-info {
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: break-word;
+    }
+
+    .product-address {
+        color: #168766;
+        font-weight: bold;
+        background: #eaf8f2;
+        padding: 9px;
+        border-radius: 7px;
+    }
+
+    @media(max-width: 500px) {
+        .products-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
         }
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #eaf8f9;
-            color: #333;
+        .product-image {
+            height: 150px;
         }
 
-        header {
-            background: #168766;
-            color: white;
-            padding: 25px 15px;
-            text-align: center;
+        .product-card {
+            padding: 9px;
         }
+    }
+</style>
+{% endblock %}
 
-        header h1 {
-            margin: 0;
-            font-size: 32px;
-        }
+{% block content %}
 
-        .account {
-            background: white;
-            padding: 18px;
-            text-align: right;
-        }
-
-        a, button {
-            display: inline-block;
-            border: none;
-            border-radius: 7px;
-            padding: 11px 18px;
-            text-decoration: none;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        .green-button {
-            background: #168766;
-            color: white;
-        }
-
-        .white-button {
-            background: #eaf8f9;
-            color: #168766;
-        }
-
-        .welcome {
-            text-align: center;
-            padding: 30px 15px;
-        }
-
-        .welcome h2 {
-            color: #168766;
-        }
-
-        .categories {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 12px;
-            padding: 20px;
-        }
-
-        .search {
-            text-align: center;
-            padding: 20px;
-        }
-
-        .search input {
-            width: 60%;
-            max-width: 400px;
-            padding: 13px;
-            border: 1px solid #168766;
-            border-radius: 8px;
-        }
-
-        .products {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-            padding: 20px;
-        }
-
-        .product {
-            background: white;
-            padding: 15px;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px #ccc;
-        }
-
-        .product img {
-            width: 100%;
-            height: 190px;
-            object-fit: cover;
-            border-radius: 8px;
-        }
-
-        .product h3 {
-            color: #168766;
-        }
-
-        .price {
-            color: #168766;
-            font-weight: bold;
-        }
-
-        footer {
-            background: #176b58;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 40px;
-        }
-
-        @media(max-width: 600px) {
-            .search input {
-                width: 100%;
-            }
-
-            .account {
-                text-align: center;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
-    <h1>♟ КЕРЕК</h1>
+<div class="welcome">
+    <h2>КЕРЕКке кош келиңиз!</h2>
     <p>Сатып ал. Сат. Өзүңө керектүүнү тап.</p>
-</header>
+</div>
 
-<div class="account">
+<h2 style="color:#168766;">Категориялар</h2>
 
-    {% if user.is_authenticated %}
+<div class="categories">
+    <a class="category" href="{% url 'home' %}?category=Электроника">📱 Электроника</a>
+    <a class="category" href="{% url 'home' %}?category=Кийим">👕 Кийим</a>
+    <a class="category" href="{% url 'home' %}?category=Үй буюмдары">🏠 Үй буюмдары</a>
+    <a class="category" href="{% url 'home' %}?category=Аксессуарлар">⌚ Аксессуарлар</a>
+    <a class="category" href="{% url 'free' %}">🎁 Бекер буюмдар</a>
+    <a class="category" href="{% url 'home' %}?category=Башка">📦 Башка</a>
+</div>
 
-        <span>
-            Кош келиңиз,
-            {{ user.first_name|default:user.username }}!
-        </span>
+<form method="GET" action="{% url 'home' %}" class="search-form">
+    <input
+        type="text"
+        name="search"
+        placeholder="Товарды издеңиз..."
+        value="{{ search|default:'' }}"
+    >
+    <button type="submit">Издөө</button>
+</form>
 
-        <a href="{% url 'profile' %}" class="green-button">
-            👤 Жеке кабинет
-        </a>
+<h2 style="color:#168766; text-align:center;">
+    Биздин товарлар
+</h2>
 
-        <form method="POST" action="{% url 'logout' %}" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit" class="white-button">
-                Чыгуу
-            </button>
-        </form>
+<div class="products-grid">
 
-    {% else %}
+    {% for product in products %}
 
-        <a href="{% url 'register' %}" class="green-button">
-            Катталуу
-        </a>
+    <div class="product-card">
 
-        <a href="{% url 'login' %}" class="white-button">
-            Кирүү
-        </a>
+        {% if product.image %}
+        <img
+            src="{{ product.image.url }}"
+            alt="{{ product.name }}"
+            class="product-image"
+        >
+        {% endif %}
 
-    {% endif %}
+        <h3>{{ product.name }}</h3>
+
+        <p class="product-price">
+            {% if product.price == 0 or product.category == 'Бекер буюмдар' %}
+                Бекер
+            {% else %}
+                {{ product.price }} сом
+            {% endif %}
+        </p>
+
+        <div class="product-info">
+
+            <p>📦 Категория: {{ product.category }}</p>
+
+            <p>☎️ Телефон: {{ product.phone }}</p>
+
+            <p class="product-address">
+                📍 Дареги:
+                {% if product.address %}
+                    {{ product.address }}
+                {% else %}
+                    Дарек көрсөтүлгөн эмес
+                {% endif %}
+            </p>
+
+            {% if product.description %}
+                <p>📝 {{ product.description }}</p>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+        <p>Азырынча товар жок.</p>
+
+    {% endfor %}
 
 </div>
 
-
-{% if user.is_authenticated %}
-
-    <section class="welcome">
-        <h2>КЕРЕКке кош келиңиз!</h2>
-        <p>Керектүү буюмуңузду табыңыз же өзүңүздүн товарыңызды сатыңыз.</p>
-
-        <a href="{% url 'add_product' %}" class="green-button">
-            + Товар сатуу
-        </a>
-    </section>
-
-    <h2 style="text-align:center; color:#168766;">
-        Категориялар
-    </h2>
-
-    <div class="categories">
-
-        <a href="?category=Электроника" class="green-button">Электроника</a>
-
-        <a href="?category=Кийим" class="green-button">Кийим</a>
-
-        <a href="?category=Үй буюмдары" class="green-button">Үй буюмдары</a>
-
-        <a href="?category=Аксессуарлар" class="green-button">Аксессуарлар</a>
-
-        <a href="?category=Бекер буюмдар" class="green-button">Бекер буюмдар</a>
-
-        <a href="?category=Башка" class="green-button">Башка</a>
-
-        <a href="{% url 'home' %}" class="white-button">Бардык товарлар</a>
-
-    </div>
-
-    <form method="GET" action="{% url 'home' %}" class="search">
-
-        <input
-            type="text"
-            name="search"
-            placeholder="Товарды издеңиз..."
-            value="{{ search|default:'' }}"
-        >
-
-        <button type="submit" class="green-button">
-            Издөө
-        </button>
-
-    </form>
-
-    <h2 style="text-align:center; color:#168766;">
-        Биздин товарлар
-    </h2>
-
-    <div class="products">
-
-        {% for product in products %}
-
-            <div class="product">
-
-                <img src="{{ product.image.url }}" alt="{{ product.name }}">
-
-                <h3>{{ product.name }}</h3>
-
-                <p class="price">
-                    Баасы: {{ product.price }} сом
-                </p>
-
-                <p>Категориясы: {{ product.category }}</p>
-
-                <p>Телефон: {{ product.phone }}</p>
-
-                <p>{{ product.description }}</p>
-
-            </div>
-
-        {% empty %}
-
-            <p>Азырынча товар жок.</p>
-
-        {% endfor %}
-
-    </div>
-
-{% else %}
-
-    <section class="welcome">
-
-        <h2>КЕРЕКке кош келиңиз!</h2>
-
-        <p>
-            Керектүү буюмдарды сатып алуу жана сатуу үчүн
-            аккаунтуңузга кириңиз.
-        </p>
-
-        <a href="{% url 'register' %}" class="green-button">
-            Катталуу
-        </a>
-
-        <a href="{% url 'login' %}" class="white-button">
-            Аккаунтка кирүү
-        </a>
-
-    </section>
-
-{% endif %}
-
-
-<footer>
-    <p>© 2026 КЕРЕК. Бардык укуктар корголгон.</p>
-</footer>
-
-</body>
-</html>
+{% endblock %}
