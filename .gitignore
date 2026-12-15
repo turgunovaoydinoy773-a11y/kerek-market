@@ -5,7 +5,6 @@ __pycache__/
 *.py[cod]
 
 db.sqlite3
-media/
 
 .env
 venv/
@@ -13,3 +12,5 @@ venv/
 
 .DS_Store
 index.html/
+data.json
+media_backup.zip
